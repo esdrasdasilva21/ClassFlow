@@ -12,6 +12,7 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "sourceMap": true,
+    "types": ["node"],
     "noEmitOnError": true
   },
   "include": ["src/**/*.ts"],
