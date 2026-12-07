@@ -1,12 +1,13 @@
 
 import { prisma } from "../config/prisma.js";
 import { AppError } from "../utils/AppError.js";
+
 import type {
   CreateClassInput,
   UpdateClassInput,
 } from "../validators/class.validator.js";
 
-// Verifica se o erro corresponde a um código específico do Prisma.
+// Verificar códigos de erro do Prisma.
 function isPrismaErrorCode(
   error: unknown,
   code: string
@@ -43,12 +44,8 @@ export async function createClass(data: CreateClassInput) {
 // Consultar todas as turmas ativas.
 export async function getClasses() {
   return prisma.class.findMany({
-    where: {
-      isActive: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
+    where: { isActive: true },
+    orderBy: { createdAt: "desc" },
   });
 }
 
@@ -118,8 +115,6 @@ export async function deactivateClass(id: string) {
 
   return prisma.class.update({
     where: { id },
-    data: {
-      isActive: false,
-    },
+    data: { isActive: false },
   });
 }

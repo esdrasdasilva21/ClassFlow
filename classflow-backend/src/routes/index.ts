@@ -1,9 +1,12 @@
 
 import { Router } from "express";
-import { healthController } from "../controllers/health.controller.js";
+
+import healthRoutes from "./health.routes.js";
+import classRoutes from "./class.routes.js";
 
 const router = Router();
 
-router.use(healthController);
+router.use(healthRoutes);
+router.use("/classes", classRoutes);
 
 export default router;
