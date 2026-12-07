@@ -1,0 +1,125 @@
+
+import { prisma } from "../config/prisma.js";
+import { AppError } from "../utils/AppError.js";
+import type {
+  CreateClassInput,
+  UpdateClassInput,
+} from "../validators/class.validator.js";
+
+// Verifica se o erro corresponde a um código específico do Prisma.
+function isPrismaErrorCode(
+  error: unknown,
+  code: string
+): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === code
+  );
+}
+
+// Criar uma turma.
+export async function createClass(data: CreateClassInput) {
+  try {
+    return await prisma.class.create({
+      data: {
+        ...data,
+        description: data.description ?? null,
+      },
+    });
+  } catch (error) {
+    if (isPrismaErrorCode(error, "P2002")) {
+      throw new AppError(
+        "Já existe uma turma com este código.",
+        409
+      );
+    }
+
+    throw error;
+  }
+}
+
+// Consultar todas as turmas ativas.
+export async function getClasses() {
+  return prisma.class.findMany({
+    where: {
+      isActive: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}
+
+// Consultar uma turma pelo ID.
+export async function getClassById(id: string) {
+  const classroom = await prisma.class.findUnique({
+    where: { id },
+  });
+
+  if (!classroom) {
+    throw new AppError("Turma não encontrada.", 404);
+  }
+
+  return classroom;
+}
+
+// Atualizar uma turma.
+export async function updateClass(
+  id: string,
+  data: UpdateClassInput
+) {
+  const classroom = await prisma.class.findUnique({
+    where: { id },
+  });
+
+  if (!classroom) {
+    throw new AppError("Turma não encontrada.", 404);
+  }
+
+  if (!classroom.isActive) {
+    throw new AppError(
+      "Não é possível atualizar uma turma inativa.",
+      400
+    );
+  }
+
+  try {
+    return await prisma.class.update({
+      where: { id },
+      data,
+    });
+  } catch (error) {
+    if (isPrismaErrorCode(error, "P2002")) {
+      throw new AppError(
+        "Já existe uma turma com este código.",
+        409
+      );
+    }
+
+    throw error;
+  }
+}
+
+// Desativar uma turma.
+export async function deactivateClass(id: string) {
+  const classroom = await prisma.class.findUnique({
+    where: { id },
+  });
+
+  if (!classroom) {
+    throw new AppError("Turma não encontrada.", 404);
+  }
+
+  if (!classroom.isActive) {
+    throw new AppError("Esta turma já está inativa.", 400);
+  }
+
+  return prisma.class.update({
+    where: { id },
+    data: {
+      isActive: false,
+    },
+  });
+}
