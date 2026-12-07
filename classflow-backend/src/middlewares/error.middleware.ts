@@ -1,19 +1,29 @@
 
-export class AppError extends Error {
-  public readonly statusCode: number;
-  public readonly isOperational: boolean;
+import type { Request, Response, NextFunction } from "express";
+import { AppError } from "../utils/AppError.js";
 
-  constructor(
-    message: string,
-    statusCode = 500,
-    isOperational = true
-  ) {
-    super(message);
+export function errorMiddleware(
+  error: unknown,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+): void {
+  let statusCode = 500;
+  let message = "Ocorreu um erro interno no servidor.";
 
-    this.name = "AppError";
-    this.statusCode = statusCode;
-    this.isOperational = isOperational;
+  if (error instanceof AppError) {
+    statusCode = error.statusCode;
 
-    Error.captureStackTrace(this, this.constructor);
+    if (error.isOperational) {
+      message = error.message;
+    }
   }
+
+  // Registar o erro para diagnóstico no servidor.
+  console.error("[ERROR]", error);
+
+  res.status(statusCode).json({
+    status: "error",
+    message,
+  });
 }
