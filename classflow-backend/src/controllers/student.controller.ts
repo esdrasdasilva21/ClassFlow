@@ -42,14 +42,21 @@ export async function getStudents(
   }
 }
 
-// Consultar estudante por ID.
+
 export async function getStudentById(
   req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
-    const { id } = req.params;
+    const id = req.params.id;
+
+    if (typeof id !== "string" || id.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Identificador do estudante inválido.",
+      });
+    }
 
     const student = await studentService.getStudentById(id);
 
@@ -61,6 +68,7 @@ export async function getStudentById(
     next(error);
   }
 }
+
 
 // Actualizar estudante.
 export async function updateStudent(
