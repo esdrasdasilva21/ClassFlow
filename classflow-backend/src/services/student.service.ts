@@ -5,3 +5,10 @@ import type {
   CreateStudentInput,
   UpdateStudentInput,
 } from "../validators/student.validator.js";
+
+// Criar estudante.
+export async function createStudent(data: CreateStudentInput) {
+  // Verificar se a turma existe.
+  const classroom = await prisma.class.findUnique({
+    where: { id: data.classId },
+  });
