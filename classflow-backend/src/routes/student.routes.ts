@@ -10,3 +10,9 @@ import {
 } from "../controllers/student.controller.js";
 
 const router = Router();
+
+// Registar estudante.
+router.post("/", createStudent);
+
+// Listar estudantes de uma turma.
+router.get("/class/:classId", getStudents);
