@@ -12,3 +12,13 @@ export async function createStudent(data: CreateStudentInput) {
   const classroom = await prisma.class.findUnique({
     where: { id: data.classId },
   });
+ if (!classroom) {
+    throw new AppError("Turma não encontrada.", 404);
+  }
+
+  if (!classroom.isActive) {
+    throw new AppError(
+      "Não é possível adicionar estudantes a uma turma inativa.",
+      400
+    );
+  }
