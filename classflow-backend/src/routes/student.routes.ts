@@ -16,3 +16,14 @@ router.post("/", createStudent);
 
 // Listar estudantes de uma turma.
 router.get("/class/:classId", getStudents);
+
+// Consultar estudante por ID.
+router.get("/:id", getStudentById);
+
+// Actualizar estudante.
+router.patch("/:id", updateStudent);
+
+// Desactivar estudante.
+router.patch("/:id/deactivate", deactivateStudent);
+
+export default router;
