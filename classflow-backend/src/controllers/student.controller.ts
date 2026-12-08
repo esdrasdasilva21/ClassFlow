@@ -22,14 +22,21 @@ export async function createStudent(
   }
 }
 
-// Listar estudantes de uma turma.
+
 export async function getStudents(
   req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
-    const { classId } = req.params;
+    const classId = req.params.classId;
+
+    if (typeof classId !== "string" || classId.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Identificador da turma inválido.",
+      });
+    }
 
     const students = await studentService.getStudents(classId);
 
