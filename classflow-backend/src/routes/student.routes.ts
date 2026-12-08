@@ -1,0 +1,10 @@
+
+import { Router } from "express";
+
+import {
+  createStudent,
+  getStudents,
+  getStudentById,
+  updateStudent,
+  deactivateStudent,
+} from "../controllers/student.controller.js";
