@@ -83,14 +83,21 @@ export async function updateStudent(
   }
 }
 
-// Desactivar estudante.
+
 export async function deactivateStudent(
   req: Request,
   res: Response,
   next: NextFunction
 ) {
   try {
-    const { id } = req.params;
+    const id = req.params.id;
+
+    if (typeof id !== "string" || id.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Identificador do estudante inválido.",
+      });
+    }
 
     const student = await studentService.deactivateStudent(id);
 
@@ -103,3 +110,4 @@ export async function deactivateStudent(
     next(error);
   }
 }
+
