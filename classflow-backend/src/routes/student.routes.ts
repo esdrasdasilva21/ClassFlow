@@ -8,3 +8,5 @@ import {
   updateStudent,
   deactivateStudent,
 } from "../controllers/student.controller.js";
+
+const router = Router();
