@@ -7,7 +7,7 @@ import { AppError } from "../utils/AppError.js";
 export function validate(schema: ZodType) {
   return (
     req: Request,
-    res: Response,
+    _res: Response,
     next: NextFunction
   ) => {
     const result = schema.safeParse(req.body);
@@ -19,7 +19,12 @@ export function validate(schema: ZodType) {
       }));
 
       return next(
-        new AppError("Dados inválidos.", 400)
+        new AppError(
+          "Dados inválidos.",
+          400,
+          true,
+          errors
+        )
       );
     }
 

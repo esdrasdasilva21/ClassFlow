@@ -10,12 +10,14 @@ export function errorMiddleware(
 ): void {
   let statusCode = 500;
   let message = "Ocorreu um erro interno no servidor.";
+  let errors: AppError["errors"];
 
   if (error instanceof AppError) {
     statusCode = error.statusCode;
 
     if (error.isOperational) {
       message = error.message;
+      errors = error.errors;
     }
   }
 
@@ -25,5 +27,6 @@ export function errorMiddleware(
   res.status(statusCode).json({
     status: "error",
     message,
+    ...(errors ? { errors } : {}),
   });
 }
