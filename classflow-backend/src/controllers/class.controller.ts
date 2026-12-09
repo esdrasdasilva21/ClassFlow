@@ -105,3 +105,20 @@ export async function deactivateClass(
     data: classroom,
   });
 }
+
+ // Reativar uma turma
+export async function activateClass(
+  req: Request,
+  res: Response
+): Promise<void> {
+  const classroom = await classService.activateClass(
+    String(req.params.id)
+  );
+
+  res.status(200).json({
+    status: "success",
+    message: "Turma reativada com sucesso.",
+    data: classroom,
+  });
+}
+

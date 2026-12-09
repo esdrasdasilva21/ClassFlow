@@ -63,29 +63,37 @@ export async function getClassById(id: string) {
 }
 
 // Atualizar uma turma.
+
 export async function updateClass(
   id: string,
   data: UpdateClassInput
 ) {
-  const classroom = await prisma.class.findUnique({
-    where: { id },
-  });
-
-  if (!classroom) {
-    throw new AppError("Turma não encontrada.", 404);
-  }
-
-  if (!classroom.isActive) {
-    throw new AppError(
-      "Não é possível atualizar uma turma inativa.",
-      400
-    );
-  }
-
   try {
-    return await prisma.class.update({
-      where: { id },
+    const result = await prisma.class.updateMany({
+      where: {
+        id,
+        isActive: true,
+      },
       data,
+    });
+
+    if (result.count === 0) {
+      const classroom = await prisma.class.findUnique({
+        where: { id },
+      });
+
+      if (!classroom) {
+        throw new AppError("Turma não encontrada.", 404);
+      }
+
+      throw new AppError(
+        "Não é possível atualizar uma turma inativa.",
+        400
+      );
+    }
+
+    return await prisma.class.findUniqueOrThrow({
+      where: { id },
     });
   } catch (error) {
     if (isPrismaErrorCode(error, "P2002")) {
@@ -98,6 +106,7 @@ export async function updateClass(
     throw error;
   }
 }
+
 
 // Desativar uma turma.
 export async function deactivateClass(id: string) {
@@ -118,3 +127,37 @@ export async function deactivateClass(id: string) {
     data: { isActive: false },
   });
 }
+
+
+// Reativar uma turma.
+export async function activateClass(id: string) {
+  const result = await prisma.class.updateMany({
+    where: {
+      id,
+      isActive: false,
+    },
+    data: {
+      isActive: true,
+    },
+  });
+
+  if (result.count === 0) {
+    const classroom = await prisma.class.findUnique({
+      where: { id },
+    });
+
+    if (!classroom) {
+      throw new AppError("Turma não encontrada.", 404);
+    }
+
+    throw new AppError(
+      "Esta turma já está ativa.",
+      400
+    );
+  }
+
+  return prisma.class.findUniqueOrThrow({
+    where: { id },
+  });
+}
+
