@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import {
@@ -8,12 +7,19 @@ import {
   updateStudent,
   deactivateStudent,
 } from "../controllers/student.controller.js";
+
 import { validate } from "../middlewares/validate.middleware.js";
+
+import {
+  createStudentSchema,
+  updateStudentSchema,
+} from "../validators/student.validator.js";
 
 const router = Router();
 
 // Registar estudante.
-router.post("/", createStudent);
+router.post("/", validate(createStudentSchema), createStudent);
+
 
 // Listar estudantes de uma turma.
 router.get("/class/:classId", getStudents);
@@ -22,7 +28,7 @@ router.get("/class/:classId", getStudents);
 router.get("/:id", getStudentById);
 
 // Actualizar estudante.
-router.patch("/:id", updateStudent);
+router.patch("/:id", validate(updateStudentSchema), updateStudent);
 
 // Desactivar estudante.
 router.patch("/:id/deactivate", deactivateStudent);
