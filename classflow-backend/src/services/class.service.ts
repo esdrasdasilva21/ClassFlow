@@ -41,18 +41,24 @@ export async function createClass(data: CreateClassInput) {
   }
 }
 
-// Consultar todas as turmas ativas.
+// Consultar todas as turmas activas.
 export async function getClasses() {
   return prisma.class.findMany({
-    where: { isActive: true },
-    orderBy: { createdAt: "desc" },
+    where: {
+      isActive: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
   });
 }
 
 // Consultar uma turma pelo ID.
 export async function getClassById(id: string) {
   const classroom = await prisma.class.findUnique({
-    where: { id },
+    where: {
+      id,
+    },
   });
 
   if (!classroom) {
@@ -62,8 +68,7 @@ export async function getClassById(id: string) {
   return classroom;
 }
 
-// Atualizar uma turma.
-
+// Actualizar uma turma.
 export async function updateClass(
   id: string,
   data: UpdateClassInput
@@ -79,7 +84,9 @@ export async function updateClass(
 
     if (result.count === 0) {
       const classroom = await prisma.class.findUnique({
-        where: { id },
+        where: {
+          id,
+        },
       });
 
       if (!classroom) {
@@ -87,13 +94,15 @@ export async function updateClass(
       }
 
       throw new AppError(
-        "Não é possível atualizar uma turma inativa.",
+        "Não é possível actualizar uma turma inactiva.",
         400
       );
     }
 
     return await prisma.class.findUniqueOrThrow({
-      where: { id },
+      where: {
+        id,
+      },
     });
   } catch (error) {
     if (isPrismaErrorCode(error, "P2002")) {
@@ -107,29 +116,43 @@ export async function updateClass(
   }
 }
 
-
-// Desativar uma turma.
+// Desactivar uma turma.
 export async function deactivateClass(id: string) {
-  const classroom = await prisma.class.findUnique({
-    where: { id },
+  const result = await prisma.class.updateMany({
+    where: {
+      id,
+      isActive: true,
+    },
+    data: {
+      isActive: false,
+    },
   });
 
-  if (!classroom) {
-    throw new AppError("Turma não encontrada.", 404);
+  if (result.count === 0) {
+    const classroom = await prisma.class.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!classroom) {
+      throw new AppError("Turma não encontrada.", 404);
+    }
+
+    throw new AppError(
+      "Esta turma já está inactiva.",
+      400
+    );
   }
 
-  if (!classroom.isActive) {
-    throw new AppError("Esta turma já está inativa.", 400);
-  }
-
-  return prisma.class.update({
-    where: { id },
-    data: { isActive: false },
+  return prisma.class.findUniqueOrThrow({
+    where: {
+      id,
+    },
   });
 }
 
-
-// Reativar uma turma.
+// Reactivar uma turma.
 export async function activateClass(id: string) {
   const result = await prisma.class.updateMany({
     where: {
@@ -143,7 +166,9 @@ export async function activateClass(id: string) {
 
   if (result.count === 0) {
     const classroom = await prisma.class.findUnique({
-      where: { id },
+      where: {
+        id,
+      },
     });
 
     if (!classroom) {
@@ -151,13 +176,14 @@ export async function activateClass(id: string) {
     }
 
     throw new AppError(
-      "Esta turma já está ativa.",
+      "Esta turma já está activa.",
       400
     );
   }
 
   return prisma.class.findUniqueOrThrow({
-    where: { id },
+    where: {
+      id,
+    },
   });
 }
-

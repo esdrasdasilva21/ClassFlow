@@ -11,10 +11,11 @@ export const createClassSchema = z.object({
   code: z
     .string()
     .trim()
+    .toUpperCase()
     .min(3, "O código deve ter pelo menos 3 caracteres.")
     .max(30, "O código não pode ultrapassar 30 caracteres.")
     .regex(
-      /^[A-Za-z0-9_-]+$/,
+      /^[A-Z0-9_-]+$/,
       "O código só pode conter letras, números, hífen e underscore."
     ),
 
@@ -36,7 +37,7 @@ export const updateClassSchema = createClassSchema
   .partial()
   .refine(
     (data) => Object.keys(data).length > 0,
-    "Deves fornecer pelo menos um campo para atualizar."
+    "Deves fornecer pelo menos um campo para actualizar."
   );
 
 export type CreateClassInput = z.infer<typeof createClassSchema>;
