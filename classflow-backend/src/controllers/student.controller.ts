@@ -9,8 +9,7 @@ export async function createStudent(
   res: Response,
   next: NextFunction
 ) {
-
- try {
+  try {
     const student = await studentService.createStudent(req.body);
 
     return res.status(201).json({
@@ -37,6 +36,68 @@ export async function getStudents(
     return res.status(200).json({
       success: true,
       data: students,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Consultar estudante por ID.
+export async function getStudentById(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { id } = req.params;
+
+    const student = await studentService.getStudentById(id);
+
+    return res.status(200).json({
+      success: true,
+      data: student,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Actualizar estudante.
+export async function updateStudent(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { id } = req.params;
+
+    const student = await studentService.updateStudent(id, req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: "Dados do estudante actualizados com sucesso.",
+      data: student,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// Desactivar estudante.
+export async function deactivateStudent(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { id } = req.params;
+
+    const student = await studentService.deactivateStudent(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Estudante desactivado com sucesso.",
+      data: student,
     });
   } catch (error) {
     next(error);
